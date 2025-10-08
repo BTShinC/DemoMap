@@ -28,9 +28,13 @@ public class MapActivity extends FragmentActivity implements OnMapReadyCallback 
     public void onMapReady(GoogleMap googleMap) {
         mMap = googleMap;
 
-        // Add a marker in a default location and move the camera
-        LatLng fptUniversity = new LatLng(21.0131, 105.5263); // FPT University Hanoi
-        mMap.addMarker(new MarkerOptions().position(fptUniversity).title("Marker at FPT University"));
-        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(fptUniversity, 15f));
+        mMap.getUiSettings().setZoomControlsEnabled(true);     // Hiển thị nút + và -
+        mMap.getUiSettings().setZoomGesturesEnabled(true);     // Cho phép zoom bằng cử chỉ, chuột, cuộn
+        mMap.getUiSettings().setScrollGesturesEnabled(true);   // Cho phép di chuyển bản đồ
+        mMap.getUiSettings().setTiltGesturesEnabled(true);     // Cho phép nghiêng bản đồ
+        // Add a marker in Sydney and move the camera
+        LatLng sydney = new LatLng(10.875792426748722, 106.80069529741789);
+        mMap.addMarker(new MarkerOptions().position(sydney).title("Tư Bản"));
+        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(sydney, 15)); // Zoom ban đầu
     }
 }
