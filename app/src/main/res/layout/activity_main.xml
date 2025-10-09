@@ -6,16 +6,15 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F2F6FC"
+    android:background="@drawable/backgoundmap1"
     tools:context=".MainActivity">
 
-    <!-- Tiêu đề -->
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Google Maps Navigation"
-        android:textColor="#1A73E8"
+        android:textColor="#0A8268"
         android:textSize="22sp"
         android:textStyle="bold"
         app:layout_constraintTop_toTopOf="parent"
@@ -23,7 +22,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="40dp" />
 
-    <!-- Ô nhập điểm đi -->
     <EditText
         android:id="@+id/etStartLocation"
         android:layout_width="0dp"
@@ -58,14 +56,9 @@
     <!-- Nút chỉ đường -->
     <Button
         android:id="@+id/btnDirection"
-        android:layout_width="0dp"
-        android:layout_height="50dp"
+        style="@style/MyButtonStyle"
         android:text="Chỉ đường"
         android:textAllCaps="false"
-        android:backgroundTint="#1A73E8"
-        android:textColor="#FFFFFF"
-        android:fontFamily="sans-serif-medium"
-        android:background="@drawable/bg_button_blue"
         app:layout_constraintTop_toBottomOf="@id/etDestination"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -75,16 +68,14 @@
     <!-- Nút hiển thị bản đồ -->
     <Button
         android:id="@+id/btnShowMap"
-        android:layout_width="0dp"
-        android:layout_height="50dp"
+        style="@style/MyButtonStyle"
         android:text="Hiển thị bản đồ"
         android:textAllCaps="false"
-        android:textColor="#FFFFFF"
-        android:background="@drawable/bg_button_green"
         app:layout_constraintTop_toBottomOf="@id/btnDirection"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="12dp" />
+        android:layout_marginTop="12dp"
+        android:layout_width="0dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
