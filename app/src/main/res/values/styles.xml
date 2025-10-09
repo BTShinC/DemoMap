@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="MyButtonStyle" parent="Widget.MaterialComponents.Button">
+        <!-- Kích thước -->
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:layout_marginTop">20dp</item>
+
+        <!-- Màu chữ -->
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+
+        <!-- Không bo góc -->
+        <item name="cornerRadius">0dp</item>
+
+        <!-- Nền sử dụng drawable tùy chỉnh -->
+        <item name="android:background">@drawable/bg_button_green</item>
+
+        <!-- Bỏ hiệu ứng mặc định của Material -->
+        <item name="backgroundTint">#B3B9BD42</item>
+    </style>
+
+</resources>
