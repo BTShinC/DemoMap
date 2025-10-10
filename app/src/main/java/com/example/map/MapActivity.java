@@ -1,16 +1,21 @@
 package com.example.map;
 
 import android.content.Intent;
-import android.location.Address;
-import android.location.Geocoder;
+import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.FragmentActivity;
 
 import com.google.android.gms.maps.CameraUpdateFactory;
@@ -18,23 +23,39 @@ import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.gms.maps.model.PolylineOptions;
+import com.google.maps.DirectionsApi;
+import com.google.maps.GeoApiContext;
+import com.google.maps.android.PolyUtil;
+import com.google.maps.model.DirectionsResult;
+import com.google.maps.model.TravelMode;
 
-import java.io.IOException;
 import java.util.List;
-import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MapActivity extends FragmentActivity implements OnMapReadyCallback {
+    private static final String TAG = MapActivity.class.getSimpleName();
     private GoogleMap mMap;
     private EditText etSearchLocation;
-    private Button btnBack;
+    private Button btnBack, btnDirections;
+    private String startLocation, destinationLocation;
+    private LatLng destinationLatLng;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_map);
+
         etSearchLocation = findViewById(R.id.etSearchLocation);
         btnBack = findViewById(R.id.btnBack);
+        btnDirections = findViewById(R.id.btnDirections);
+
+        Intent intent = getIntent();
+        startLocation = intent.getStringExtra("startLocation");
+        destinationLocation = intent.getStringExtra("destinationLocation");
 
         SupportMapFragment mapFragment = SupportMapFragment.newInstance();
         getSupportFragmentManager().beginTransaction()
@@ -42,59 +63,104 @@ public class MapActivity extends FragmentActivity implements OnMapReadyCallback 
                 .commit();
 
         mapFragment.getMapAsync(this);
-        etSearchLocation.setOnEditorActionListener(new TextView.OnEditorActionListener() {
-            @Override
-            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                if (actionId == EditorInfo.IME_ACTION_SEARCH
-                        || actionId == EditorInfo.IME_ACTION_DONE
-                        || event != null && event.getAction() == KeyEvent.ACTION_DOWN
-                        && event.getKeyCode() == KeyEvent.KEYCODE_ENTER) {
-                    searchLocation();
-                    return true;
-                }
-                return false;
+
+        etSearchLocation.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                Toast.makeText(this, "Chức năng tìm kiếm không hoạt động khi đang hiển thị chỉ đường.", Toast.LENGTH_SHORT).show();
+                return true;
             }
+            return false;
         });
 
         btnBack.setOnClickListener(v -> {
-            Intent intent = new Intent(MapActivity.this, MainActivity.class);
-            startActivity(intent);
             finish();
+        });
+
+        btnDirections.setOnClickListener(v -> {
+            Log.d(TAG, "Nút chỉ đường đã được nhấp. Vị trí đích LatLng: " + destinationLatLng);
+            if (destinationLatLng != null) {
+                Uri gmmIntentUri = Uri.parse("geo:" + destinationLatLng.latitude + "," + destinationLatLng.longitude + "?q=" + Uri.encode(destinationLocation));
+                Intent mapIntent = new Intent(Intent.ACTION_VIEW, gmmIntentUri);
+                mapIntent.setPackage("com.google.android.apps.maps");
+                if (mapIntent.resolveActivity(getPackageManager()) != null) {
+                    startActivity(mapIntent);
+                } else {
+                    Toast.makeText(this, "Google Maps không được cài đặt hoặc không thể xử lý yêu cầu này.", Toast.LENGTH_SHORT).show();
+                }
+            } else {
+                Toast.makeText(this, "Không có vị trí đích để chỉ đường.", Toast.LENGTH_SHORT).show();
+            }
         });
     }
 
     @Override
-    public void onMapReady(GoogleMap googleMap) {
+    public void onMapReady(@NonNull GoogleMap googleMap) {
         mMap = googleMap;
-
-        LatLng defaultLocation = new LatLng(10.7769, 106.7009);
-        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultLocation, 12));
-        mMap.addMarker(new MarkerOptions().position(defaultLocation).title("TP.HCM"));
         mMap.getUiSettings().setZoomControlsEnabled(true);
-        mMap.getUiSettings().setCompassEnabled(true);
+
+        if (startLocation != null && !startLocation.isEmpty() && destinationLocation != null && !destinationLocation.isEmpty()) {
+            calculateDirections();
+        } else {
+            LatLng defaultLocation = new LatLng(10.7769, 106.7009); // Ho Chi Minh City
+            mMap.addMarker(new MarkerOptions().position(defaultLocation).title("TP.HCM"));
+            mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultLocation, 12));
+        }
     }
 
-    private void searchLocation() {
-        String location = etSearchLocation.getText().toString().trim();
-        if (location.isEmpty()) {
-            Toast.makeText(this, "Vui lòng nhập địa điểm", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Geocoder geocoder = new Geocoder(this, Locale.getDefault());
-        try {
-            List<Address> addresses = geocoder.getFromLocationName(location, 1);
-            if (addresses != null && !addresses.isEmpty()) {
-                Address address = addresses.get(0);
-                LatLng latLng = new LatLng(address.getLatitude(), address.getLongitude());
-                mMap.clear();
-                mMap.addMarker(new MarkerOptions().position(latLng).title(location));
-                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 15));
-            } else {
-                Toast.makeText(this, "Không tìm thấy địa điểm!", Toast.LENGTH_SHORT).show();
+    private void calculateDirections() {
+        Log.d(TAG, "Calculating directions...");
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        Handler handler = new Handler(Looper.getMainLooper());
+
+        executor.execute(() -> {
+            try {
+                GeoApiContext context = new GeoApiContext.Builder()
+                        .apiKey(BuildConfig.MAPS_API_KEY)
+                        .build();
+
+                DirectionsResult result = DirectionsApi.newRequest(context)
+                        .mode(TravelMode.DRIVING)
+                        .origin(startLocation)
+                        .destination(destinationLocation)
+                        .await();
+
+                handler.post(() -> {
+                    if (result.routes != null && result.routes.length > 0) {
+                        addMarkersToMap(result);
+                        addPolyline(result);
+
+                        com.google.maps.model.LatLng endLocation = result.routes[0].legs[0].endLocation;
+                        destinationLatLng = new LatLng(endLocation.lat, endLocation.lng);
+
+                        btnDirections.setVisibility(View.VISIBLE);
+                    } else {
+                        Toast.makeText(this, "Không tìm thấy đường đi!", Toast.LENGTH_SHORT).show();
+                    }
+                });
+
+            } catch (Exception e) {
+                Log.e(TAG, "Error calculating directions: " + e.getMessage());
+                handler.post(() -> Toast.makeText(this, "Lỗi khi tính toán đường đi: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-            Toast.makeText(this, "Lỗi khi tìm địa điểm!", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void addMarkersToMap(DirectionsResult result) {
+        mMap.clear();
+        mMap.addMarker(new MarkerOptions().position(new LatLng(result.routes[0].legs[0].startLocation.lat, result.routes[0].legs[0].startLocation.lng)).title(result.routes[0].legs[0].startAddress));
+        mMap.addMarker(new MarkerOptions().position(new LatLng(result.routes[0].legs[0].endLocation.lat, result.routes[0].legs[0].endLocation.lng)).title(result.routes[0].legs[0].endAddress));
+    }
+
+    private void addPolyline(DirectionsResult result) {
+        List<LatLng> decodedPath = PolyUtil.decode(result.routes[0].overviewPolyline.getEncodedPath());
+        mMap.addPolyline(new PolylineOptions().addAll(decodedPath).color(Color.BLUE).width(10));
+
+        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+        for(LatLng latLng : decodedPath) {
+            builder.include(latLng);
         }
+        LatLngBounds bounds = builder.build();
+        int padding = 200; 
+        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, padding));
     }
 }
