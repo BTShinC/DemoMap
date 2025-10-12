@@ -20,7 +20,7 @@
         <!-- Use a placeholder for the API key -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="${MAPS_API_KEY}" />
+            android:value="AIzaSyAxDAz-S1sS8WSnMB1Spat0309PxzKmZhI" />
 
         <activity
             android:name=".MainActivity"
