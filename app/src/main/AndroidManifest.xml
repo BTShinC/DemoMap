@@ -17,10 +17,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Map">
 
-        <!-- Use a placeholder for the API key -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyAxDAz-S1sS8WSnMB1Spat0309PxzKmZhI" />
+            android:value="@string/google_maps_key" />
 
         <activity
             android:name=".MainActivity"
