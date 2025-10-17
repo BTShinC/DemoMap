@@ -34,6 +34,11 @@
             android:name=".MapActivity"
             android:exported="false" />
 
+        <!-- Khai báo Activity mới -->
+        <activity
+            android:name=".DirectionsActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

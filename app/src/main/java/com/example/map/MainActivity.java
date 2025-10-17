@@ -58,6 +58,17 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+        
+        // ---- PHẦN CODE ĐƯỢC THÊM VÀO ----
+        Button btnShowDirectionsMap = findViewById(R.id.btnShowDirectionsMap);
+        btnShowDirectionsMap.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MainActivity.this, DirectionsActivity.class);
+                startActivity(intent);
+            }
+        });
+        // ---- KẾT THÚC PHẦN THÊM VÀO ----
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
