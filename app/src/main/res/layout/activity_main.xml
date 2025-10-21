@@ -79,4 +79,17 @@
         android:layout_marginTop="12dp"
         android:layout_width="0dp" />
 
+    <!-- Nút hiển thị bản đồ chỉ đường -->
+    <Button
+        android:id="@+id/btnShowDirectionsMap"
+        style="@style/MyButtonStyle"
+        android:text="Bản đồ chỉ đường (Mới)"
+        android:textAllCaps="false"
+        app:layout_constraintTop_toBottomOf="@id/btnShowMap"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="12dp"
+        android:layout_width="0dp" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

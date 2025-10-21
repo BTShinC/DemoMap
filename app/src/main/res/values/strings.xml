@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Map</string>
+    <string name="google_maps_key">AIzaSyAxDAz-S1sS8WSnMB1Spat0309PxzKmZhI</string>
 </resources>
